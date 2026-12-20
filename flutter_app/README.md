@@ -1,25 +1,19 @@
-# 한강주차 — Flutter 별도 버전
+# 자리난지 — Flutter 고도화 버전
 
-기존 SwiftUI 앱 및 웹 고도화 브랜치를 수정하지 않는 독립 Flutter 프로젝트입니다.
-사용자용 홈·지도·즐겨찾기·주차 현황, 공원·이름 검색, 빈자리 필터, 거리/이름/빈자리 정렬, 상세·요금·길찾기 제공을 목표로 합니다.
-거리 정렬은 난지공원 예시 좌표 기준이며 운전거리나 현재 위치 기반이 아닙니다.
-즐겨찾기는 사용 기기에 저장됩니다. 예시 데이터와 실제 데이터를 분리합니다.
+원본 SwiftUI의 `feature/preserve-original-v2` (ff157b3)과 기존 관리자 웹을 보존합니다. 이 폴더만 변경합니다.
+기존 네이티브 탭 구성인 대체주차장·출발타이밍·홈·즐겨찾기·마이페이지, 하늘색 브랜드, 현재 난지 주차현황, 1/2시간 예측과 혼잡/여유 시간, 대체 주차장 지도, 출발/도착 옵션, 시간대 분석, 즐겨찾기 및 알림함을 Flutter로 구현합니다.
+
+## 데이터와 예측
+- 서울 열린데이터광장 GetParkingInfo: 서버 환경변수 SEOUL_PARKING_API_KEY 이용. 공급자가 문서화한 HTTP 호출 주소로만 전달되며 클라이언트·깃에 저장되지 않습니다. API 결과에 한강 주차장이 없거나 미제공인 경우 미래한강본부 공식 통합주차포털 지구별 총계 조회를 사용합니다. 두 공급자의 상세 및 지구 합계가 섞이지 않습니다.
+- 원본 수집 스크립트의 정보원 https://www.ihangangpark.kr/parking/region/region12 를 사용. 잔여면이 총면수를 초과하거나 값이 없으면 미제공 처리. 포털 지구 합계에는 개별 주차장 좌표/요금이 없으므로 길찾기는 지구 이름으로 연결합니다.
+- 원본 분석 코드 `Python/fastapi/app/services/prediction_engine.py`의 Ridge(alpha=100), 10개 특징, 2022–2025 학습 범위를 Python 표준 라이브러리로 이식. `build.sh`는 개인 팀플 nanji_work 저장소의 고정 커밋 46ca4ca927c159add65d57dd3aaada18e0462afc에서 원본 데이터와 월/시간 가중치를 읽기 전용으로 받아 학습합니다. 계수·정규화 파라미터·풍속 대체값을 Flutter asset으로 생성합니다. 미래 기상은 과거 시간대 풍속 패턴을 활용하며 신규 공휴일 정보는 미연결입니다. 원본 Python 엔진과 수치 일치 검증 및 실제 미래 예측 성능 검증은 별도 필요합니다.
+- 포털에서 현재 난지 지구 합계가 조회될 경우 이를 초기값으로 예측합니다. 실제 주차 데이터가 없으면 명확히 표시된 예시 화면으로만 진입합니다.
+- 즐겨찾기·알림 설정은 기기 저장. 만차→빈자리 변화 감지 알림은 앱 새로고침 시 작동하며 푸시 알림이 아닙니다.
+- 소셜 로그인 4종은 독립 OAuth 앱/백엔드 인증 정보가 필요하여 게스트 UI와 연결 안내를 제공합니다. 원본 팀 서비스의 계정이나 DB에 쓰기 요청하지 않습니다.
+- 기존 앱에서 확인한 난지 캠핑장/하늘공원/월드컵공원 좌표는 지도에 유지하고, 실시간 면수는 미제공으로 표시합니다.
+- Android/iOS 플랫폼은 SDK로 생성 후 검증 필요: `flutter create --platforms=android,ios .`.
 
 ## 실행
-Flutter 3.32.8 이상 권장. 이 폴더에서:
-```bash
-flutter pub get
-flutter test
-flutter run -d chrome
-```
-Android/iOS 플랫폼 파일은 SDK 설치 환경에서 `flutter create --platforms=android,ios .`로 생성 후 실행.
-네이티브 실행 시 `--dart-define=PARKING_API_URL=https://YOUR_PREVIEW_DOMAIN/api/parking` 지정.
-웹의 기본 API는 동일 오리진 /api/parking.
-Vercel에서는 `bash build.sh`가 SDK 설치, 테스트 및 실제 Flutter Web 컴파일을 수행합니다.
-
-## API
-Vercel의 서버 전용 환경변수 SEOUL_PARKING_API_KEY. 키는 Dart define, Git 또는 빌드 결과에 포함하지 않습니다.
-서울시 시영주차장 실시간 주차대수 API(GetParkingInfo) 응답에서 한강 관련 주차장을 선별하고, 실시간 제공 여부·총면수·현재 차량수를 검증합니다.
-HTTPS 호출이 실패하거나 한강 주차장이 반환되지 않으면 예시 상태를 명시합니다. 데이터가 없을 때 빈자리를 0으로 표현하지 않습니다.
-출처: https://data.seoul.go.kr/dataList/OA-21709/A/1/datasetView.do
-지도: OpenStreetMap contributors. AI 시간대별 예측, 푸시 알림, 계정 동기화, 실제 위치 기반 거리 계산은 기존 API 및 플랫폼 검증 후 연결해야 합니다.
+`bash build.sh` : 원본 기반 모델 학습 → Flutter 테스트 → 웹 빌드.
+`flutter run -d chrome` : 모델 생성 전에는 예측 미제공으로 표시.
+API 환경변수는 서버에만 설정. 네이티브 앱 API URL: `--dart-define=PARKING_API_URL=https://YOUR_DOMAIN/api/parking`.
