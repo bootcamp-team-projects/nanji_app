@@ -14,6 +14,8 @@ struct FavoritesPage: View {
     @State private var favoriteIDs: [Int] = []
     @State private var notificationIDs: Set<Int> = []
     @State private var showAddFavoritesSheet = false
+    @State private var searchText = ""
+    @State private var sortByDistance = false
     @State private var addingFavoriteIDs: Set<Int> = []
 
     var body: some View {
@@ -24,7 +26,15 @@ struct FavoritesPage: View {
                 if favoriteLots.isEmpty {
                     emptyStateCard
                 } else {
-                    favoritesList
+                    searchControls
+                    if filteredFavoriteLots.isEmpty {
+                        Text("검색 조건에 맞는 주차장이 없어요.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .padding(.vertical, 24)
+                    } else {
+                        favoritesList
+                    }
                 }
             }
             .padding(.horizontal, 16)
@@ -70,6 +80,62 @@ struct FavoritesPage: View {
         parkingLots.filter { favoriteIDs.contains($0.pID) }
     }
 
+    private var filteredFavoriteLots: [ParkingLotAPIItem] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = favoriteLots.filter { lot in
+            query.isEmpty || lot.pDisplayName.localizedCaseInsensitiveContains(query)
+                || (lot.pAddress ?? lot.pName).localizedCaseInsensitiveContains(query)
+        }
+        if !sortByDistance { return matches }
+        return matches.sorted { lhs, rhs in
+            let left = routeInfoByLotID[lhs.pID]?.distanceKilometers ?? Double.infinity
+            let right = routeInfoByLotID[rhs.pID]?.distanceKilometers ?? Double.infinity
+            if left == right { return lhs.pID < rhs.pID }
+            return left < right
+        }
+    }
+
+    private var searchControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("주차장 이름 또는 주소 검색", text: $searchText)
+                if !searchText.isEmpty {
+                    Button {
+                        searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                    }
+                    .accessibilityLabel("검색어 지우기")
+                }
+            }
+            .padding(12)
+            .background(Color(.systemGray6))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            Toggle(isOn: $sortByDistance) {
+                Text("거리 가까운 순")
+                    .font(.subheadline)
+            }
+            HStack {
+                Text("\(filteredFavoriteLots.count)개 / 전체 \(favoriteLots.count)개")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button {
+                    loadParkingLots()
+                    loadFavoriteIDs()
+                    loadNotificationIDs()
+                } label: {
+                    Label("다시 조회", systemImage: "arrow.clockwise")
+                        .font(.subheadline)
+                }
+            }
+        }
+        .padding(16)
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+    }
+
     private var availableLotsToAdd: [ParkingLotAPIItem] {
         parkingLots.filter { !favoriteIDs.contains($0.pID) }
     }
@@ -99,7 +165,7 @@ struct FavoritesPage: View {
 
     private var favoritesList: some View {
         VStack(spacing: 12) {
-            ForEach(favoriteLots, id: \.pID) { lot in
+            ForEach(filteredFavoriteLots, id: \.pID) { lot in
                 favoriteCard(for: lot)
             }
         }
