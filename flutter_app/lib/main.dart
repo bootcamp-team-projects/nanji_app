@@ -17,14 +17,14 @@ const parks = ['전체', '난지', '망원', '여의도', '반포', '뚝섬', '�
 void main() => runApp(const ParkingApp());
 
 class Lot {
-  final String id, name, address, updated;
+  final String id, name, address, updated, source;
   final int? capacity, occupied, fee, minutes;
   final double? lat, lng;
-  const Lot(this.id,this.name,this.address,this.capacity,this.occupied,this.fee,this.minutes,this.lat,this.lng,this.updated);
+  const Lot(this.id,this.name,this.address,this.capacity,this.occupied,this.fee,this.minutes,this.lat,this.lng,this.updated,[this.source='']);
   factory Lot.fromJson(Map<String,dynamic> j) => Lot(
     j['id'].toString(), j['name'].toString(), j['address']?.toString() ?? '',
     j['capacity'] as int?, j['occupied'] as int?,j['fee'] as int?,j['minutes'] as int?,
-    (j['lat'] as num?)?.toDouble(),(j['lng'] as num?)?.toDouble(),j['updated']?.toString() ?? '');
+    (j['lat'] as num?)?.toDouble(),(j['lng'] as num?)?.toDouble(),j['updated']?.toString() ?? '',j['source']?.toString() ?? '');
   int? get free => capacity != null && occupied != null && capacity! > 0 && occupied! >= 0 && occupied! <= capacity! ? capacity!-occupied! : null;
   double? get ratio => free==null ? null : occupied!/capacity!;
   String get status => ratio==null ? '정보 없음' : ratio! >= .9 ? '만차 임박' : ratio! >= .65 ? '혼잡' : '여유';
@@ -85,7 +85,7 @@ class _HomeState extends State<Home> {
    final body=jsonDecode(response.body) as Map<String,dynamic>;
    final data=(body['lots'] as List).map((e)=>Lot.fromJson(Map<String,dynamic>.from(e as Map))).toList();
    if(data.isEmpty)throw Exception('No Hangang rows');
-   if(mounted)setState((){for(final l in data){final old=lots.where((x)=>x.id==l.id).firstOrNull;if(watched.contains(l.id)&&old?.free!=null&&l.free!=null&&old!.free!<=0&&l.free!>0)alerts.insert(0,'${l.name} 빈자리가 생겼습니다.');}lots=data;demo=false;stale=false;fetchedAt=DateTime.now();sourceName=body['source']?.toString()??'공공데이터';notice='$sourceName · 조회 완료';});
+   if(mounted)setState((){for(final l in data){final old=lots.where((x)=>x.id==l.id).firstOrNull;if(watched.contains(l.id)&&old?.free!=null&&l.free!=null&&old!.free!<=0&&l.free!>0)alerts.insert(0,'${l.name} 빈자리가 생겼습니다.');}lots=data;demo=false;stale=false;fetchedAt=DateTime.now();sourceName=body['source']?.toString()??'공공데이터';notice='공공데이터 · 공원별 합계 및 개별 조회';});
   }catch(_){
    if(mounted)setState((){if(demo){lots=examples;notice='예시 데이터 · 실시간 연결 미확인';}else{stale=true;notice='갱신 실패 · 이전 조회 정보';}});
   }finally{if(mounted)setState(()=>loading=false);}
@@ -105,12 +105,12 @@ class _HomeState extends State<Home> {
   Text(l.name,style:const TextStyle(fontSize:24,fontWeight:FontWeight.w800,color:navy)),const SizedBox(height:8),Text(l.address,style:const TextStyle(color:muted)),const SizedBox(height:20),
   Row(children:[Expanded(child:metric('빈자리',l.free?.toString()??'—',l.color)),const SizedBox(width:10),Expanded(child:metric('전체 면수',l.capacity?.toString()??'—',navy))]),
   const SizedBox(height:16),Text('기본 요금  ${l.fee==null?'정보 없음':'${l.fee}원 / ${l.minutes??"?"}분'}'),const SizedBox(height:8),Text('데이터 시각  ${l.updated.isEmpty?'미제공':l.updated}'),const SizedBox(height:8),
-  Text(l.id.startsWith('demo')?'시연용 예시이며 실제 주차 정보가 아닙니다.':'조회 출처: $sourceName · 현장 상황과 다를 수 있습니다.',style:const TextStyle(color:muted)),
+  Text(l.id.startsWith('demo')?'시연용 예시이며 실제 주차 정보가 아닙니다.':'조회 출처: ${l.source.isEmpty?sourceName:l.source} · 현장 상황과 다를 수 있습니다.',style:const TextStyle(color:muted)),
   const SizedBox(height:20),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:l.id.startsWith('demo')?null:()async{final uri=Uri.https('www.google.com','/maps/dir/',{'api':'1','destination':l.point==null?l.name:'${l.lat},${l.lng}'});if(!await launchUrl(uri,mode:LaunchMode.externalApplication)&&context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('지도 앱을 열 수 없습니다.')));},icon:const Icon(Icons.directions),label:const Text('지도에서 길찾기'))),
  ]))));
  Widget metric(String title,String value,Color color)=>Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:paper,borderRadius:BorderRadius.circular(16)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(color:muted,fontSize:12)),const SizedBox(height:6),Text(value,style:TextStyle(fontSize:27,fontWeight:FontWeight.w800,color:color))]));
  Widget tile(Lot l)=>Card(margin:const EdgeInsets.only(bottom:10),child:InkWell(borderRadius:BorderRadius.circular(20),onTap:()=>detail(l),child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-  Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Container(width:42,height:42,decoration:BoxDecoration(color:l.color.withAlpha(20),borderRadius:BorderRadius.circular(13)),child:Icon(Icons.local_parking,color:l.color)),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(l.name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:16,color:navy)),const SizedBox(height:4),Text(l.address,style:const TextStyle(color:muted,fontSize:12))])),IconButton(tooltip:'빈자리 알림 설정',onPressed:()=>watch(l),icon:Icon(watched.contains(l.id)?Icons.notifications_active:Icons.notifications_none,color:teal)),IconButton(tooltip:'즐겨찾기',onPressed:()=>toggle(l),icon:Icon(saved.contains(l.id)?Icons.favorite:Icons.favorite_border,color:saved.contains(l.id)?teal:muted))]),
+  Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Container(width:42,height:42,decoration:BoxDecoration(color:l.color.withAlpha(20),borderRadius:BorderRadius.circular(13)),child:Icon(Icons.local_parking,color:l.color)),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(l.name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:16,color:navy)),const SizedBox(height:4),Text(l.id.startsWith('portal-')?'${l.address} · 지구별 집계':l.address,style:const TextStyle(color:muted,fontSize:12))])),IconButton(tooltip:'빈자리 알림 설정',onPressed:()=>watch(l),icon:Icon(watched.contains(l.id)?Icons.notifications_active:Icons.notifications_none,color:teal)),IconButton(tooltip:'즐겨찾기',onPressed:()=>toggle(l),icon:Icon(saved.contains(l.id)?Icons.favorite:Icons.favorite_border,color:saved.contains(l.id)?teal:muted))]),
   const SizedBox(height:12),Row(children:[Text(l.free==null?'빈자리 미제공':'${l.free}면 남음',style:TextStyle(color:l.color,fontWeight:FontWeight.w800,fontSize:20)),const Spacer(),Text(l.status,style:TextStyle(color:l.color,fontWeight:FontWeight.w700))]),const SizedBox(height:9),
   if(l.ratio!=null)ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:l.ratio,color:l.color,backgroundColor:paper,minHeight:7)),
   const SizedBox(height:8),Text('전체 ${l.capacity??"—"}면 · ${l.fee==null?"요금 미제공":"${l.fee}원 / ${l.minutes??"?"}분"}',style:const TextStyle(color:muted,fontSize:12)),
@@ -127,7 +127,7 @@ class _HomeState extends State<Home> {
   setState(()=>watched.contains(l.id)?watched.remove(l.id):watched.add(l.id));
   final p=await SharedPreferences.getInstance();await p.setStringList('nanji.watched.v1',watched.toList());
  }
- Lot? get nanji=>lots.where((l)=>l.name.contains('난지')&&!l.name.contains('캠핑')).firstOrNull;
+ Lot? get nanji=>lots.where((l)=>l.id=='portal-난지'||l.id=='demo-n').firstOrNull;
  List<ForecastPoint> get forecasts {
   final l=nanji; if(l==null||l.free==null||model==null||stale)return [];
   if(!demo && !l.id.startsWith('portal-') && !l.name.contains('전체'))return [];
