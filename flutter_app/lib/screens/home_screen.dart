@@ -84,25 +84,22 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
     ];
-    if (!wide)
+    if (!wide) {
       return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [...left, const Band(), ...right]);
-    return IntrinsicHeight(
-      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(
-            flex: 11,
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: left)),
-        const VerticalDivider(width: 1),
-        Expanded(
-            flex: 10,
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: right)),
-      ]),
-    );
+    }
+    // 약도가 LayoutBuilder를 쓰므로 IntrinsicHeight 대신 위쪽 정렬로 둡니다.
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(flex: 11, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: left)),
+      Expanded(
+        flex: 10,
+        child: DecoratedBox(
+          decoration: BoxDecoration(border: Border(left: BorderSide(color: context.c.line))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: right),
+        ),
+      ),
+    ]);
   }
 }
 

@@ -162,9 +162,9 @@ class _ShellState extends State<Shell> {
             section: _section,
             region: _region,
             onChanged: (s, r) => setState(() {
-              _section = s;
-              _region = r;
-            }),
+                  _section = s;
+                  _region = r;
+                }),
             onParking: _parking),
         _ => MyScreen(state: state),
       };

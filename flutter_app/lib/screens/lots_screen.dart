@@ -27,8 +27,9 @@ List<Lot> searchLots(List<Lot> lots,
   final q = query.trim().toLowerCase();
   final found = lots.where((l) {
     if (onlyFree &&
-        !(l.level == Congestion.free || l.level == Congestion.normal))
+        !(l.level == Congestion.free || l.level == Congestion.normal)) {
       return false;
+    }
     return q.isEmpty || '${l.name} ${l.region}'.toLowerCase().contains(q);
   }).toList();
   found.sort((a, b) => switch (sort) {
