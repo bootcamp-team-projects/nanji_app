@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nanji_flutter/main.dart';
 import 'package:nanji_flutter/models/forecast.dart';
@@ -37,7 +38,18 @@ final _model = NanjiModel(
 );
 Future<NanjiModel?> loadModel() async => _model;
 
+/// 실제 글꼴로 줄 길이를 재야 화면 넘침을 정확히 확인할 수 있습니다.
+Future<void> loadFonts() async {
+  final loader = FontLoader('Pretendard');
+  for (final weight in ['Regular', 'SemiBold', 'ExtraBold']) {
+    final bytes = File('assets/fonts/Pretendard-$weight.otf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
 void main() {
+  setUpAll(loadFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   for (final size in const [Size(390, 844), Size(1280, 800)]) {
