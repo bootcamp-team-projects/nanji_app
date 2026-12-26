@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nanji_flutter/models/congestion.dart';
 import 'package:nanji_flutter/models/lot.dart';
-import 'package:nanji_flutter/screens/find_screen.dart';
+import 'package:nanji_flutter/screens/lots_screen.dart';
 
 Lot lot(int? capacity, int? reported) =>
     Lot(id: 'x', name: 'x', capacity: capacity, reported: reported);

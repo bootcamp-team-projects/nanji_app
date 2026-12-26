@@ -74,11 +74,11 @@ class Lot {
 
   /// 집계가 이상할 때 사용자에게 보여 줄 설명. 정상이면 null.
   String? get notice {
-    if (reported == null) return '제공처가 빈자리 수를 알려 주지 않았어요.';
+    if (reported == null) return '제공처에서 빈자리 수를 제공하지 않았습니다.';
     if (!isMismatch) return null;
     return free == null
-        ? '공식 집계(가능 $reported대)가 전체 $capacity면보다 훨씬 많아 표시하지 않았어요.'
-        : '공식 집계(가능 $reported대)가 전체 면수보다 많아 $capacity면으로 표시했어요.';
+        ? '공식 집계(가능 $reported대)가 전체 $capacity면보다 크게 많아 표시하지 않습니다.'
+        : '공식 집계(가능 $reported대)가 전체 면수보다 많아 $capacity면으로 표시합니다.';
   }
 
   /// 포털 표기(11:09:07 AM KST)를 한국어로 바꿉니다.

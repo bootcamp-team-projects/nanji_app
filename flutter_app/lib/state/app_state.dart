@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/forecast.dart';
+import '../models/guide.dart';
 import '../models/lot.dart';
 import '../models/trip_plan.dart';
 import '../services/parking_api.dart';
@@ -19,8 +20,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     ParkingApi? api,
     DateTime Function()? clock,
     Future<NanjiModel?> Function()? loadModel,
+    Future<Guide> Function()? loadGuide,
   })  : _api = api ?? ParkingApi(),
         _loadModel = loadModel ?? NanjiModel.load,
+        _loadGuide = loadGuide ?? Guide.load,
         _clock = clock ?? _koreaNow;
 
   static const refreshEvery = Duration(minutes: 5);
@@ -33,10 +36,16 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   final ParkingApi _api;
   final Future<NanjiModel?> Function() _loadModel;
+  final Future<Guide> Function() _loadGuide;
   final DateTime Function() _clock;
   Timer? _timer;
   NanjiModel? _model;
+  bool _disposed = false;
 
+  Guide guide = Guide.empty;
+  List<ParkEvent> _remoteEvents = const [];
+  Weather? weather;
+  ThemeMode themeMode = ThemeMode.light;
   List<Lot> lots = const [];
   Set<String> favorites = {};
   Set<String> watched = {};
@@ -59,10 +68,32 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     watched = (prefs.getStringList('nanji.watched.v1') ?? const []).toSet();
     homeId = prefs.getString('nanji.home.v1') ?? homeId;
     travelMinutes = prefs.getInt('nanji.travel.v1') ?? travelMinutes;
+    themeMode = ThemeMode.values.asNameMap()[prefs.getString('nanji.theme.v1')] ?? themeMode;
     _model = await _loadModel();
+    guide = await _loadGuide();
     notifyListeners();
+    unawaited(_loadExtras());
     await refresh();
     _timer = Timer.periodic(refreshEvery, (_) => refresh());
+  }
+
+  Future<void> _loadExtras() async {
+    final (events, current) = await (_api.fetchEvents(), _api.fetchWeather()).wait;
+    if (_disposed) return;
+    _remoteEvents = events;
+    weather = current;
+    notifyListeners();
+  }
+
+  List<ParkEvent> get events => mergeEvents(guide.events, _remoteEvents, now);
+  List<ParkEvent> eventsAt(String region) => events.where((e) => e.regions.contains(region)).toList();
+  ParkGuide? guideOf(Lot lot) => guide.parks[lot.region];
+
+  Lot? lotIn(String region) {
+    for (final lot in lots) {
+      if (lot.region == region) return lot;
+    }
+    return null;
   }
 
   @override
@@ -72,6 +103,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _disposed = true;
     _timer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -110,7 +142,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       final after = lot.free;
       final line = (lot.capacity ?? 0) * .05;
       if (before != null && after != null && before <= line && after > line) {
-        found.add(ParkingAlert(now, '${lot.name}에 자리가 났어요. 현재 $after면'));
+        found.add(ParkingAlert(now, '${lot.name}에 빈자리가 생겼습니다. 현재 $after면'));
       }
     }
     if (found.isNotEmpty) alerts = [...found, ...alerts].take(20).toList();
@@ -156,6 +188,11 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> setHome(String id) {
     homeId = id;
     return _save((p) => p.setString('nanji.home.v1', id));
+  }
+
+  Future<void> setTheme(ThemeMode mode) {
+    themeMode = mode;
+    return _save((p) => p.setString('nanji.theme.v1', mode.name));
   }
 
   Future<void> setTravelMinutes(int value) {

@@ -1,188 +1,143 @@
 import 'package:flutter/material.dart';
 
-import '../main.dart';
-import '../models/lot.dart';
-import '../models/trip_plan.dart';
+import '../models/congestion.dart';
 import '../state/app_state.dart';
+import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/forecast_chart.dart';
-import '../widgets/lot_tile.dart';
+import '../widgets/event_row.dart';
+import '../widgets/lot_panel.dart';
+import '../widgets/river_map.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen(
-      {super.key,
-      required this.state,
-      required this.wide,
-      required this.openPlan,
-      required this.openFind});
+  const HomeScreen({super.key, required this.state, required this.wide, required this.openPlan, required this.openExplore, required this.onParking});
 
   final AppState state;
   final bool wide;
   final VoidCallback openPlan;
-  final VoidCallback openFind;
+  final void Function(int section, String? region) openExplore;
+  final ValueChanged<String> onParking;
 
   @override
   Widget build(BuildContext context) {
     final lot = state.home!;
-    final others = state.lots
-        .where((l) => l.id != lot.id && l.rate != null)
-        .toList()
-      ..sort((a, b) => a.rate!.compareTo(b.rate!));
-    final main =
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _Current(state: state, lot: lot),
-      const SizedBox(height: 22),
-      const SectionTitle('언제 가면 좋을까요?'),
-      _Forecast(state: state, openPlan: openPlan),
-    ]);
-    final side =
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionTitle('지금 여유로운 다른 공원',
-          trailing:
-              TextButton(onPressed: openFind, child: const Text('전체 보기'))),
-      if (others.isEmpty) const Panel(child: Text('비교할 수 있는 공원 정보가 없어요.')),
-      for (final l in others.take(3)) LotTile(lot: l, state: state),
-    ]);
-    if (!wide) {
-      return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [main, const SizedBox(height: 24), side]);
-    }
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Expanded(flex: 3, child: main),
-      const SizedBox(width: 28),
-      Expanded(flex: 2, child: side),
-    ]);
-  }
-}
-
-class _Current extends StatelessWidget {
-  const _Current({required this.state, required this.lot});
-
-  final AppState state;
-  final Lot lot;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
-      decoration: BoxDecoration(
-          color: const Color(0xffd5ebf9),
-          borderRadius: BorderRadius.circular(22)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Flexible(
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: lot.id,
-                isExpanded: true,
-                borderRadius: BorderRadius.circular(14),
-                style: Theme.of(context).textTheme.titleLarge,
-                onChanged: (id) => id == null ? null : state.setHome(id),
-                items: [
-                  for (final l in state.lots)
-                    DropdownMenuItem(
-                        value: l.id,
-                        child: Text(l.name, overflow: TextOverflow.ellipsis))
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          LevelBadge(lot.level),
+    final guide = state.guideOf(lot);
+    final here = state.eventsAt(lot.region);
+    final others = state.events.where((e) => !here.contains(e));
+    final events = [...here, ...others].take(3).toList();
+    final left = [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+        child: Row(children: [
+          Expanded(child: Semantics(header: true, child: Text('한강공원 주차 현황', style: context.text.titleLarge))),
+          Text(state.sample ? '예시' : lot.updatedLabel, style: context.text.bodySmall),
         ]),
-        const SizedBox(height: 10),
-        Semantics(
-          label: lot.free == null
-              ? '빈자리 확인 필요'
-              : '빈자리 ${lot.free}면, 전체 ${lot.capacity}면',
-          excludeSemantics: true,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(lot.free == null ? '—' : comma(lot.free!),
-                style: const TextStyle(
-                    fontSize: 64,
-                    height: 1,
-                    fontWeight: FontWeight.w800,
-                    color: ink,
-                    letterSpacing: -2)),
-            const SizedBox(width: 9),
-            Padding(
-                padding: const EdgeInsets.only(bottom: 7),
-                child: Text(
-                    '면 남음 / 전체 ${lot.capacity == null ? '—' : comma(lot.capacity!)}면',
-                    style: const TextStyle(fontSize: 16, color: ink))),
-          ]),
+      ),
+      RiverMap(lots: state.lots, selectedId: lot.id, isNorth: (l) => state.guideOf(l)?.isNorth ?? false, onSelect: state.setHome),
+      const _Legend(),
+      const Divider(),
+      Section(children: [LotPanel(lot: lot, state: state)]),
+    ];
+    final right = [
+      if (state.hasForecast) ...[_Departure(state: state, onOpen: openPlan), const Band()],
+      if (events.isNotEmpty) ...[
+        Section(
+          title: '한강 행사',
+          note: '행사장 옆 주차장의 빈자리를 함께 표시합니다.',
+          action: '전체',
+          onAction: () => openExplore(0, null),
+          children: [
+            for (final (i, e) in events.indexed) ...[if (i > 0) const Divider(), EventRow(event: e, state: state, onParking: onParking)],
+          ],
         ),
-        const SizedBox(height: 18),
-        RateBar(rate: lot.rate, level: lot.level, height: 12),
-        const SizedBox(height: 12),
-        Text(
-            [
-              if (!state.sample) lot.updatedLabel,
-              if (lot.notice != null) lot.notice!
-            ].join('\n'),
-            style: const TextStyle(
-                fontSize: 13, height: 1.5, color: Color(0xff2f4a58))),
-        const SizedBox(height: 14),
-        FilledButton.icon(
-          style: FilledButton.styleFrom(
-              backgroundColor: ink, minimumSize: const Size(0, 48)),
-          onPressed: () => openDirections(context, lot),
-          icon: const Icon(Icons.directions_outlined),
-          label: const Text('길찾기'),
+        const Band(),
+      ],
+      if (guide != null)
+        Section(
+          title: '${lot.region} 시설과 명소',
+          action: '전체',
+          onAction: () => openExplore(1, lot.region),
+          children: [
+            for (final (i, p) in guide.places.take(4).indexed) ...[if (i > 0) const Divider(), PlaceRow(place: p, now: state.now)],
+          ],
         ),
+    ];
+    if (!wide) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...left, const Band(), ...right]);
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(flex: 11, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: left)),
+        const VerticalDivider(width: 1),
+        Expanded(flex: 10, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: right)),
       ]),
     );
   }
 }
 
-class _Forecast extends StatelessWidget {
-  const _Forecast({required this.state, required this.openPlan});
-
-  final AppState state;
-  final VoidCallback openPlan;
+class _Legend extends StatelessWidget {
+  const _Legend();
 
   @override
-  Widget build(BuildContext context) {
-    if (!state.hasForecast) {
-      return Panel(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('예측은 난지 한강공원만 제공해요. 팀이 분석한 자료가 난지 주차장 기준이기 때문이에요.'),
-          const SizedBox(height: 10),
-          OutlinedButton(
-              onPressed: () => state.setHome('portal-난지'),
-              child: const Text('난지 예측 보기')),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        child: Wrap(spacing: 12, runSpacing: 4, children: [
+          for (final level in Congestion.values)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Container(width: 8, height: 8, decoration: BoxDecoration(color: context.c.level(level), shape: BoxShape.circle)),
+              const SizedBox(width: 4),
+              Text(level.label, style: context.text.bodySmall!.copyWith(fontSize: 12.5)),
+            ]),
         ]),
       );
-    }
-    final plan = state.plan;
-    final best = plan.recommended;
-    if (best == null) {
-      return const Panel(child: Text('현재 빈자리 수를 확인할 수 없어 예측을 보여 드릴 수 없어요.'));
-    }
-    final tomorrow = best.arrival.time.day != state.now.day;
-    final chart = state.forecast
-        .where((p) => isOpenAt(p.time) && p.time.day == best.arrival.time.day)
-        .toList();
-    return Panel(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${tomorrow ? '내일 ' : ''}${clock(best.departure)}에 출발하세요',
-            style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 2),
-        Text(
-            '이동 ${state.travelMinutes}분, ${clock(best.arrival.time)} 도착 시 약 ${comma(best.arrival.free)}면이 남을 것으로 예상돼요.'),
-        const SizedBox(height: 18),
-        ForecastChart(
-            key: ValueKey(best.arrival.time),
-            points: chart,
-            highlight: best.arrival.time),
-        const SizedBox(height: 12),
-        OutlinedButton(
-            style: OutlinedButton.styleFrom(
-                minimumSize: const Size(double.infinity, 48)),
-            onPressed: openPlan,
-            child: const Text('이동 시간 바꾸고 비교하기')),
-      ]),
+}
+
+class _Departure extends StatelessWidget {
+  const _Departure({required this.state, required this.onOpen});
+
+  final AppState state;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final best = state.plan.recommended;
+    return Section(
+      title: '추천 출발 시각',
+      action: '시간표',
+      onAction: onOpen,
+      children: [
+        if (best == null)
+          Text('현재 빈자리 수를 확인할 수 없어 계산하지 않았습니다.', style: context.text.bodyMedium)
+        else
+          Row(children: [
+            _Time(best.arrival.time.day == state.now.day ? '출발' : '내일 출발', clock(best.departure)),
+            Expanded(
+              child: Column(children: [
+                Text('이동 ${state.travelMinutes}분', style: context.text.bodySmall),
+                Container(height: 2, margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), color: context.c.primary),
+                const SizedBox(height: 16),
+              ]),
+            ),
+            _Time('도착', clock(best.arrival.time)),
+            const SizedBox(width: 20),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text('예상 빈자리', style: context.text.bodySmall),
+              Text('${comma(best.arrival.free)}면', style: context.text.headlineSmall),
+              LevelText(best.arrival.level, size: 13.5),
+            ]),
+          ]),
+      ],
     );
   }
+}
+
+class _Time extends StatelessWidget {
+  const _Time(this.label, this.time);
+
+  final String label;
+  final String time;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: context.text.bodySmall),
+        Text(time, style: context.text.headlineSmall),
+        const SizedBox(height: 18),
+      ]);
 }
