@@ -1,0 +1,1 @@
+{"framework":null,"buildCommand":"bash build.sh","installCommand":"","outputDirectory":"build/web","functions":{"api/parking.js":{"maxDuration":30},"api/events.js":{"maxDuration":30}}}
