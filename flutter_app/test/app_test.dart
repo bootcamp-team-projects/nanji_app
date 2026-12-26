@@ -44,7 +44,9 @@ final _model = NanjiModel(
       as Map<String, dynamic>,
 );
 Future<NanjiModel?> loadModel() async => _model;
-final _guide = Guide.fromJson(jsonDecode(File('assets/guide.json').readAsStringSync()) as Map<String, dynamic>);
+final _guide = Guide.fromJson(
+    jsonDecode(File('assets/guide.json').readAsStringSync())
+        as Map<String, dynamic>);
 Future<Guide> loadGuide() async => _guide;
 
 /// 실제 글꼴로 줄 길이를 재야 화면 넘침을 정확히 확인할 수 있습니다.
@@ -67,7 +69,8 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final state = AppState(
-          loadModel: loadModel, loadGuide: loadGuide,
+          loadModel: loadModel,
+          loadGuide: loadGuide,
           api: FakeApi([sampleLots]),
           clock: () => DateTime(2026, 12, 26, 11, 9));
       await tester.pumpWidget(ParkingApp(state: state));
@@ -86,7 +89,8 @@ void main() {
 
   testWidgets('연결 실패를 숨기지 않고, 예시는 직접 선택해야 보인다', (tester) async {
     await tester.pumpWidget(ParkingApp(
-        state: AppState(loadModel: loadModel, loadGuide: loadGuide, api: FakeApi([null]))));
+        state: AppState(
+            loadModel: loadModel, loadGuide: loadGuide, api: FakeApi([null]))));
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
@@ -102,7 +106,8 @@ void main() {
       'nanji.watched.v1': ['portal-난지']
     });
     final state = AppState(
-        loadModel: loadModel, loadGuide: loadGuide,
+        loadModel: loadModel,
+        loadGuide: loadGuide,
         api: FakeApi([
           [nanji(3)],
           [nanji(80)],

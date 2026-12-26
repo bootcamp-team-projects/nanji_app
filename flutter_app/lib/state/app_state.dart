@@ -68,7 +68,9 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     watched = (prefs.getStringList('nanji.watched.v1') ?? const []).toSet();
     homeId = prefs.getString('nanji.home.v1') ?? homeId;
     travelMinutes = prefs.getInt('nanji.travel.v1') ?? travelMinutes;
-    themeMode = ThemeMode.values.asNameMap()[prefs.getString('nanji.theme.v1')] ?? themeMode;
+    themeMode =
+        ThemeMode.values.asNameMap()[prefs.getString('nanji.theme.v1')] ??
+            themeMode;
     _model = await _loadModel();
     guide = await _loadGuide();
     notifyListeners();
@@ -78,7 +80,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _loadExtras() async {
-    final (events, current) = await (_api.fetchEvents(), _api.fetchWeather()).wait;
+    final (events, current) =
+        await (_api.fetchEvents(), _api.fetchWeather()).wait;
     if (_disposed) return;
     _remoteEvents = events;
     weather = current;
@@ -86,7 +89,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   List<ParkEvent> get events => mergeEvents(guide.events, _remoteEvents, now);
-  List<ParkEvent> eventsAt(String region) => events.where((e) => e.regions.contains(region)).toList();
+  List<ParkEvent> eventsAt(String region) =>
+      events.where((e) => e.regions.contains(region)).toList();
   ParkGuide? guideOf(Lot lot) => guide.parks[lot.region];
 
   Lot? lotIn(String region) {

@@ -80,18 +80,44 @@ extension AppThemeContext on BuildContext {
 }
 
 ThemeData buildTheme(AppColors c, Brightness brightness) {
-  TextStyle style(double size, FontWeight weight, Color color, double height) => TextStyle(fontSize: size, fontWeight: weight, color: color, height: height, letterSpacing: -.2);
+  TextStyle style(double size, FontWeight weight, Color color, double height) =>
+      TextStyle(
+          fontSize: size,
+          fontWeight: weight,
+          color: color,
+          height: height,
+          letterSpacing: -.2);
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
   return ThemeData(
     brightness: brightness,
     fontFamily: 'Pretendard',
-    colorScheme: ColorScheme.fromSeed(seedColor: c.primary, brightness: brightness, primary: c.primary, onPrimary: Colors.white, surface: c.surface, onSurface: c.text, outline: c.line),
+    colorScheme: ColorScheme.fromSeed(
+        seedColor: c.primary,
+        brightness: brightness,
+        primary: c.primary,
+        onPrimary: Colors.white,
+        surface: c.surface,
+        onSurface: c.text,
+        outline: c.line),
     scaffoldBackgroundColor: c.surface,
     dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
     splashFactory: InkRipple.splashFactory,
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: const Size(0, 48), shape: shape, textStyle: style(16, FontWeight.w600, Colors.white, 1.3))),
-    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(foregroundColor: c.text, side: BorderSide(color: c.line), minimumSize: const Size(0, 48), shape: shape, textStyle: style(16, FontWeight.w600, c.text, 1.3))),
-    bottomSheetTheme: BottomSheetThemeData(backgroundColor: c.surface, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(12)))),
+    filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            shape: shape,
+            textStyle: style(16, FontWeight.w600, Colors.white, 1.3))),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+            foregroundColor: c.text,
+            side: BorderSide(color: c.line),
+            minimumSize: const Size(0, 48),
+            shape: shape,
+            textStyle: style(16, FontWeight.w600, c.text, 1.3))),
+    bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surface,
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(12)))),
     textTheme: TextTheme(
       displaySmall: style(40, FontWeight.w700, c.text, 1.1),
       headlineSmall: style(22, FontWeight.w700, c.text, 1.35),

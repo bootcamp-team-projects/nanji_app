@@ -20,7 +20,14 @@ class Place {
 }
 
 class ParkGuide {
-  const ParkGuide({required this.region, required this.isNorth, required this.address, required this.tel, required this.url, required this.amenities, required this.places});
+  const ParkGuide(
+      {required this.region,
+      required this.isNorth,
+      required this.address,
+      required this.tel,
+      required this.url,
+      required this.amenities,
+      required this.places});
 
   final String region;
   final bool isNorth;
@@ -34,7 +41,15 @@ class ParkGuide {
 }
 
 class ParkEvent {
-  const ParkEvent({required this.title, required this.regions, required this.place, required this.start, required this.end, this.time = '', this.fee = '', this.url = ''});
+  const ParkEvent(
+      {required this.title,
+      required this.regions,
+      required this.place,
+      required this.start,
+      required this.end,
+      this.time = '',
+      this.fee = '',
+      this.url = ''});
 
   static ParkEvent? tryParse(Map<String, dynamic> json) {
     final start = DateTime.tryParse('${json['start']}');
@@ -82,7 +97,8 @@ class ParkEvent {
 
 /// 미래한강본부 공식 안내를 확인해 정리한 공원 정보와 행사.
 class Guide {
-  const Guide({required this.parks, required this.events, required this.checked});
+  const Guide(
+      {required this.parks, required this.events, required this.checked});
 
   factory Guide.fromJson(Map<String, dynamic> json) => Guide(
         checked: '${json['checked']}',
@@ -100,18 +116,32 @@ class Guide {
               },
               places: [
                 for (final x in p['places'] as List)
-                  Place('${x['name']}', '${x['kind']}', '${x['note']}', x['months'] == null ? null : ((x['months'][0] as num).toInt(), (x['months'][1] as num).toInt())),
+                  Place(
+                      '${x['name']}',
+                      '${x['kind']}',
+                      '${x['note']}',
+                      x['months'] == null
+                          ? null
+                          : (
+                              (x['months'][0] as num).toInt(),
+                              (x['months'][1] as num).toInt()
+                            )),
               ],
             ),
         },
-        events: [for (final e in json['events'] as List) ParkEvent.tryParse(Map<String, dynamic>.from(e as Map))].nonNulls.toList(),
+        events: [
+          for (final e in json['events'] as List)
+            ParkEvent.tryParse(Map<String, dynamic>.from(e as Map))
+        ].nonNulls.toList(),
       );
 
   static const empty = Guide(parks: {}, events: [], checked: '');
 
   static Future<Guide> load() async {
     try {
-      return Guide.fromJson(jsonDecode(await rootBundle.loadString('assets/guide.json')) as Map<String, dynamic>);
+      return Guide.fromJson(
+          jsonDecode(await rootBundle.loadString('assets/guide.json'))
+              as Map<String, dynamic>);
     } catch (_) {
       return empty;
     }
@@ -123,7 +153,8 @@ class Guide {
 }
 
 /// 끝난 행사와 중복을 빼고, 진행 중인 행사를 먼저, 그 안에서는 먼저 끝나는 순으로 정렬합니다.
-List<ParkEvent> mergeEvents(List<ParkEvent> official, List<ParkEvent> remote, DateTime now) {
+List<ParkEvent> mergeEvents(
+    List<ParkEvent> official, List<ParkEvent> remote, DateTime now) {
   final seen = <String>{};
   String key(ParkEvent e) => e.title.replaceAll(RegExp(r'[^0-9A-Za-z가-힣]'), '');
   final list = [
