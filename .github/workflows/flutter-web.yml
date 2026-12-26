@@ -1,0 +1,33 @@
+name: Flutter app check
+on:
+  push:
+    branches: ['feature/parking-app-v3']
+  pull_request:
+    paths: ['flutter_app/**']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.32.8
+          cache: true
+      - name: Train model, test and build
+        run: |
+          set -o pipefail
+          TMPDIR="$RUNNER_TEMP" SKIP_SDK=1 bash build.sh 2>&1 | tee build.log
+      - name: Publish result for review
+        if: ${{ always() && github.event_name == 'push' }}
+        run: |
+          out="$RUNNER_TEMP/out"; mkdir -p "$out"; cp build.log "$out/" || true
+          [ -d build/web ] && cp -r build/web "$out/web"
+          cd "$out"; git init -q; git add -A
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Build of ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/ci/app-build
