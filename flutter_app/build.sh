@@ -20,5 +20,7 @@ for year in 2022 2023 2024 2025 2026; do
 done
 python3 scripts/train_model.py "$data" assets/model.json
 flutter pub get
+[ -z "${FORMAT:-}" ] || dart format lib test
+flutter analyze
 flutter test
 flutter build web --release
