@@ -59,7 +59,15 @@ class AppColors extends ThemeExtension<AppColors> {
     warningText: Color(0xffffe0a3),
   );
 
-  final Color primary, primarySoft, onPrimary, text, sub, line, band, surface, river;
+  final Color primary,
+      primarySoft,
+      onPrimary,
+      text,
+      sub,
+      line,
+      band,
+      surface,
+      river;
   final Color free, normal, busy, full, warningSoft, warningText;
 
   Color level(Congestion level) => switch (level) {
@@ -84,7 +92,9 @@ extension AppThemeContext on BuildContext {
 
 ThemeData buildTheme(AppColors c, Brightness brightness) {
   TextStyle style(double size, FontWeight weight, Color color, double height) =>
-      TextStyle(fontFamily: 'Pretendard', fontSize: size,
+      TextStyle(
+          fontFamily: 'Pretendard',
+          fontSize: size,
           fontWeight: weight,
           color: color,
           height: height,
@@ -105,7 +115,8 @@ ThemeData buildTheme(AppColors c, Brightness brightness) {
     dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
     splashFactory: InkRipple.splashFactory,
     filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(foregroundColor: c.onPrimary, 
+        style: FilledButton.styleFrom(
+            foregroundColor: c.onPrimary,
             minimumSize: const Size(0, 48),
             shape: shape,
             textStyle: style(16, FontWeight.w600, c.onPrimary, 1.3))),

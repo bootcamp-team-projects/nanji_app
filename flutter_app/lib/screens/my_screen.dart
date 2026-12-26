@@ -27,19 +27,16 @@ class MyScreen extends StatelessWidget {
         ],
       ]),
       const Band(),
-      Section(
-          title: '빈자리 알림',
-          note: '앱을 열어 둔 동안만 5분마다 확인합니다.',
-          children: [
-            Text(watching.isEmpty
-                ? '설정한 주차장이 없습니다.'
-                : '알림 설정: ${watching.map((l) => l.shortName).join(', ')}'),
-            for (final a in state.alerts)
-              Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text('${clock(a.time)}  ${a.message}',
-                      style: context.text.titleMedium)),
-          ]),
+      Section(title: '빈자리 알림', note: '앱을 열어 둔 동안만 5분마다 확인합니다.', children: [
+        Text(watching.isEmpty
+            ? '설정한 주차장이 없습니다.'
+            : '알림 설정: ${watching.map((l) => l.shortName).join(', ')}'),
+        for (final a in state.alerts)
+          Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text('${clock(a.time)}  ${a.message}',
+                  style: context.text.titleMedium)),
+      ]),
       const Band(),
       Section(title: '화면 모드', children: [
         Row(children: [
