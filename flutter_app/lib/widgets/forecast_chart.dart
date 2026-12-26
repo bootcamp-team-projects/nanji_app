@@ -25,26 +25,25 @@ class _ForecastChartState extends State<ForecastChart> {
     final current = widget.points
         .firstWhere((p) => p.time == wanted, orElse: () => widget.points.first);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(
-          children: [
-            Expanded(
-              child: Wrap(
-                spacing: 10,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    '${clock(current.time)} 예상',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  Text(
-                    '${comma(current.free)}면 남음',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ],
+      Row(children: [
+        Expanded(
+          child: Wrap(
+            spacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                '${clock(current.time)} 예상',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
-            ),
-            LevelBadge(current.level),
-          ]),
+              Text(
+                '${comma(current.free)}면 남음',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ],
+          ),
+        ),
+        LevelBadge(current.level),
+      ]),
       const SizedBox(height: 14),
       SizedBox(
         height: 118,

@@ -19,8 +19,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     ParkingApi? api,
     DateTime Function()? clock,
     Future<NanjiModel?> Function()? loadModel,
-  }) : _api = api ?? ParkingApi(),
-       _loadModel = loadModel ?? NanjiModel.load,
+  })  : _api = api ?? ParkingApi(),
+        _loadModel = loadModel ?? NanjiModel.load,
         _clock = clock ?? _koreaNow;
 
   static const refreshEvery = Duration(minutes: 5);

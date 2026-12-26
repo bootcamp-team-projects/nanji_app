@@ -74,10 +74,11 @@ class PlanScreen extends StatelessWidget {
       for (final option in plan.options)
         _OptionRow(option: option, recommended: identical(option, best)),
     ]);
-    if (!wide)
+    if (!wide) {
       return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [controls, const SizedBox(height: 24), options]);
+    }
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(flex: 3, child: controls),
       const SizedBox(width: 28),

@@ -28,8 +28,9 @@ List<Lot> searchLots(List<Lot> lots,
   final q = query.trim().toLowerCase();
   final found = lots.where((l) {
     if (onlyFree &&
-        !(l.level == Congestion.free || l.level == Congestion.normal))
+        !(l.level == Congestion.free || l.level == Congestion.normal)) {
       return false;
+    }
     return q.isEmpty || '${l.name} ${l.region}'.toLowerCase().contains(q);
   }).toList();
   found.sort((a, b) => switch (sort) {
@@ -129,10 +130,11 @@ class _FindScreenState extends State<FindScreen> {
     ]);
     final map =
         _LotMap(lots: lots, state: state, height: widget.wide ? 560 : 260);
-    if (!widget.wide)
+    if (!widget.wide) {
       return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [map, const SizedBox(height: 16), list]);
+    }
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(child: list),
       const SizedBox(width: 24),
@@ -181,7 +183,8 @@ class _LotMap extends StatelessWidget {
                   height: 27,
                   child: Semantics(
                     button: true,
-                    label: '${lot.name} ${lot.level.label}, 빈자리 ${lot.free ?? '확인 필요'}',
+                    label:
+                        '${lot.name} ${lot.level.label}, 빈자리 ${lot.free ?? '확인 필요'}',
                     child: GestureDetector(
                       onTap: () => showLotDetail(context, lot, state),
                       child: DecoratedBox(

@@ -43,10 +43,11 @@ class HomeScreen extends StatelessWidget {
       if (others.isEmpty) const Panel(child: Text('비교할 수 있는 공원 정보가 없어요.')),
       for (final l in others.take(3)) LotTile(lot: l, state: state),
     ]);
-    if (!wide)
+    if (!wide) {
       return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [main, const SizedBox(height: 24), side]);
+    }
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(flex: 3, child: main),
       const SizedBox(width: 28),
@@ -156,8 +157,9 @@ class _Forecast extends StatelessWidget {
     }
     final plan = state.plan;
     final best = plan.recommended;
-    if (best == null)
+    if (best == null) {
       return const Panel(child: Text('현재 빈자리 수를 확인할 수 없어 예측을 보여 드릴 수 없어요.'));
+    }
     final tomorrow = best.arrival.time.day != state.now.day;
     final chart = state.forecast
         .where((p) => isOpenAt(p.time) && p.time.day == best.arrival.time.day)

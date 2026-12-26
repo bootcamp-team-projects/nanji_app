@@ -29,7 +29,9 @@ class TripPlan {
       if (departure.isBefore(now) || !isOpenAt(point.time)) continue;
       // 하루의 운영 시간이 끝나면 다음 날 선택지는 섞지 않음
       if (options.isNotEmpty &&
-          options.first.arrival.time.day != point.time.day) break;
+          options.first.arrival.time.day != point.time.day) {
+        break;
+      }
       options.add(TripOption(departure, point));
     }
     return TripPlan(options, _pick(options));
