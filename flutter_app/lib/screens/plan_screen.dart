@@ -53,7 +53,7 @@ class PlanScreen extends StatelessWidget {
                       style: context.text.titleMedium!.copyWith(
                           fontSize: 15,
                           color:
-                              state.travelMinutes == m ? Colors.white : null)),
+                              state.travelMinutes == m ? c.onPrimary : null)),
                 ),
               ),
             ),

@@ -77,8 +77,8 @@ class Lot {
     if (reported == null) return '제공처에서 빈자리 수를 제공하지 않았습니다.';
     if (!isMismatch) return null;
     return free == null
-        ? '공식 집계(가능 $reported대)가 전체 $capacity면보다 크게 많아 표시하지 않습니다.'
-        : '공식 집계(가능 $reported대)가 전체 면수보다 많아 $capacity면으로 표시합니다.';
+        ? '공식 집계 $reported대가 전체 $capacity면과 맞지 않습니다.'
+        : '공식 집계는 $reported대이나 전체 면수로 표시합니다.';
   }
 
   /// 포털 표기(11:09:07 AM KST)를 한국어로 바꿉니다.

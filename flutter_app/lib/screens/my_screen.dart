@@ -29,7 +29,7 @@ class MyScreen extends StatelessWidget {
       const Band(),
       Section(
           title: '빈자리 알림',
-          note: '앱을 열어 둔 동안 5분마다 확인합니다. 푸시 알림은 제공하지 않습니다.',
+          note: '앱을 열어 둔 동안만 5분마다 확인합니다.',
           children: [
             Text(watching.isEmpty
                 ? '설정한 주차장이 없습니다.'

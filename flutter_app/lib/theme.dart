@@ -8,6 +8,7 @@ class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
     required this.primary,
     required this.primarySoft,
+    required this.onPrimary,
     required this.text,
     required this.sub,
     required this.line,
@@ -25,6 +26,7 @@ class AppColors extends ThemeExtension<AppColors> {
   static const light = AppColors(
     primary: Color(0xff0b50d0),
     primarySoft: Color(0xffecf2fe),
+    onPrimary: Colors.white,
     text: Color(0xff1e2124),
     sub: Color(0xff58616a),
     line: Color(0xffe6e8ea),
@@ -42,6 +44,7 @@ class AppColors extends ThemeExtension<AppColors> {
   static const dark = AppColors(
     primary: Color(0xff4c87f6),
     primarySoft: Color(0xff052561),
+    onPrimary: Color(0xff131416),
     text: Color(0xfff4f5f6),
     sub: Color(0xffb1b8be),
     line: Color(0xff33363d),
@@ -56,7 +59,7 @@ class AppColors extends ThemeExtension<AppColors> {
     warningText: Color(0xffffe0a3),
   );
 
-  final Color primary, primarySoft, text, sub, line, band, surface, river;
+  final Color primary, primarySoft, onPrimary, text, sub, line, band, surface, river;
   final Color free, normal, busy, full, warningSoft, warningText;
 
   Color level(Congestion level) => switch (level) {
@@ -81,8 +84,7 @@ extension AppThemeContext on BuildContext {
 
 ThemeData buildTheme(AppColors c, Brightness brightness) {
   TextStyle style(double size, FontWeight weight, Color color, double height) =>
-      TextStyle(
-          fontSize: size,
+      TextStyle(fontFamily: 'Pretendard', fontSize: size,
           fontWeight: weight,
           color: color,
           height: height,
@@ -95,7 +97,7 @@ ThemeData buildTheme(AppColors c, Brightness brightness) {
         seedColor: c.primary,
         brightness: brightness,
         primary: c.primary,
-        onPrimary: Colors.white,
+        onPrimary: c.onPrimary,
         surface: c.surface,
         onSurface: c.text,
         outline: c.line),
@@ -103,10 +105,10 @@ ThemeData buildTheme(AppColors c, Brightness brightness) {
     dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
     splashFactory: InkRipple.splashFactory,
     filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
+        style: FilledButton.styleFrom(foregroundColor: c.onPrimary, 
             minimumSize: const Size(0, 48),
             shape: shape,
-            textStyle: style(16, FontWeight.w600, Colors.white, 1.3))),
+            textStyle: style(16, FontWeight.w600, c.onPrimary, 1.3))),
     outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
             foregroundColor: c.text,

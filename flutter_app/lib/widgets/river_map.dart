@@ -86,7 +86,7 @@ class RiverMap extends StatelessWidget {
                 fontSize: 12,
                 height: 1.25,
                 fontWeight: FontWeight.w600,
-                color: selected ? Colors.white : c.text)),
+                color: selected ? c.onPrimary : c.text)),
         Text(lot.free == null ? '확인' : comma(lot.free!),
             maxLines: 1,
             softWrap: false,
@@ -94,7 +94,7 @@ class RiverMap extends StatelessWidget {
                 fontSize: 12,
                 height: 1.25,
                 fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : c.level(lot.level))),
+                color: selected ? c.onPrimary : c.level(lot.level))),
       ]),
     );
     return Stack(children: [
