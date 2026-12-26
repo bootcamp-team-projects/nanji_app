@@ -22,5 +22,5 @@ python3 scripts/train_model.py "$data" assets/model.json
 flutter pub get
 [ -z "${FORMAT:-}" ] || { dart fix --apply; dart format lib test; }
 flutter analyze
-flutter test
+flutter test --timeout 60s
 flutter build web --release

@@ -1,6 +1,10 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nanji_flutter/main.dart';
+import 'package:nanji_flutter/models/forecast.dart';
 import 'package:nanji_flutter/models/lot.dart';
 import 'package:nanji_flutter/services/parking_api.dart';
 import 'package:nanji_flutter/state/app_state.dart';
@@ -27,6 +31,12 @@ Lot nanji(int reported) => Lot(
     capacity: 620,
     reported: reported);
 
+final _model = NanjiModel(
+  jsonDecode(File('assets/model.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
+Future<NanjiModel?> loadModel() async => _model;
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -35,14 +45,13 @@ void main() {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final state = AppState(
+      final state = AppState(loadModel: loadModel, 
           api: FakeApi([sampleLots]),
           clock: () => DateTime(2026, 12, 26, 11, 9));
       await tester.pumpWidget(ParkingApp(state: state));
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 300)));
-      await tester.pump();
-      await tester.pump();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
       expect(find.textContaining('출발하세요'), findsOneWidget);
       for (final tab in ['출발 계획', '내 주차장', '홈']) {
         await tester.tap(find.text(tab).last);
@@ -54,11 +63,11 @@ void main() {
   }
 
   testWidgets('연결 실패를 숨기지 않고, 예시는 직접 선택해야 보인다', (tester) async {
-    await tester.pumpWidget(ParkingApp(state: AppState(api: FakeApi([null]))));
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)));
-    await tester.pump();
-    expect(find.text('주차 정보를 불러오지 못했어요'), findsOneWidget);
+    await tester.pumpWidget(ParkingApp(state: AppState(loadModel: loadModel, api: FakeApi([null]))));
+    for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(find.text('주차 정보를 불러오지 못했어요'), findsOneWidget);
     await tester.tap(find.text('예시로 둘러보기'));
     await tester.pump();
     expect(find.textContaining('실제 주차 정보가 아닙니다'), findsOneWidget);
@@ -69,13 +78,13 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'nanji.watched.v1': ['portal-난지']
     });
-    final state = AppState(
+    final state = AppState(loadModel: loadModel, 
         api: FakeApi([
       [nanji(3)],
       [nanji(80)],
       null
     ]));
-    await tester.runAsync(state.start);
+    await state.start();
     expect(state.alerts, isEmpty);
     await state.refresh();
     expect(state.alerts.single.message, contains('80면'));

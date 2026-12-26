@@ -15,8 +15,12 @@ class ParkingAlert {
 }
 
 class AppState extends ChangeNotifier with WidgetsBindingObserver {
-  AppState({ParkingApi? api, DateTime Function()? clock})
-      : _api = api ?? ParkingApi(),
+  AppState({
+    ParkingApi? api,
+    DateTime Function()? clock,
+    Future<NanjiModel?> Function()? loadModel,
+  }) : _api = api ?? ParkingApi(),
+       _loadModel = loadModel ?? NanjiModel.load,
         _clock = clock ?? _koreaNow;
 
   static const refreshEvery = Duration(minutes: 5);
@@ -28,6 +32,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   final ParkingApi _api;
+  final Future<NanjiModel?> Function() _loadModel;
   final DateTime Function() _clock;
   Timer? _timer;
   NanjiModel? _model;
@@ -54,7 +59,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     watched = (prefs.getStringList('nanji.watched.v1') ?? const []).toSet();
     homeId = prefs.getString('nanji.home.v1') ?? homeId;
     travelMinutes = prefs.getInt('nanji.travel.v1') ?? travelMinutes;
-    _model = await NanjiModel.load();
+    _model = await _loadModel();
     notifyListeners();
     await refresh();
     _timer = Timer.periodic(refreshEvery, (_) => refresh());

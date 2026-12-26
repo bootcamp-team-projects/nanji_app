@@ -4,6 +4,9 @@ on:
     branches: ['feature/parking-app-v3']
   pull_request:
     paths: ['flutter_app/**']
+concurrency:
+  group: flutter-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
