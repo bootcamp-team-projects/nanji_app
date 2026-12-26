@@ -4,6 +4,8 @@ const {X509Certificate}=require('node:crypto');
 const PARK=/한강|난지|망원|여의도|반포|뚝섬|잠원|잠실|광나루|이촌|양화|강서/;
 const PORTAL='https://www.ihangangpark.kr/parking/region/region12';
 const REGIONS=['강서','난지','망원','이촌','뚝섬','광나루','양화','여의도','반포','잠원','잠실'];
+// 공식 포털 지구별 지도에 표시된 위치
+const COORDS={강서:[37.585709,126.818279],난지:[37.568439,126.872548],망원:[37.5444625,126.911188],이촌:[37.515974,126.973642],뚝섬:[37.529132,127.069157],광나루:[37.548871,127.120038],양화:[37.5398791,126.9004288],여의도:[37.530916,126.926394],반포:[37.510091,126.996074],잠원:[37.5287415,127.0204708],잠실:[37.517953,127.080458]};
 const numeric=(v)=>v===null||v===undefined||String(v).trim()===''||!Number.isFinite(Number(String(v).replace(/,/g,'')))?null:Number(String(v).replace(/,/g,''));
 const integer=v=>{const n=numeric(v);return n!==null&&Number.isInteger(n)&&n>=0?n:null;};
 const clean=s=>s.replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim();
@@ -30,7 +32,8 @@ function parsePortal(html){
  return REGIONS.map(region=>{
    const idx=header.indexOf(region),capacity=integer(total[idx]),available=integer(free[idx]);
    if(capacity===null||capacity<=0)return null;
-   return {id:'portal-'+region,name:region+' 한강공원 주차장',address:region+' 한강공원 지구 합계',capacity,occupied:available!==null&&available<=capacity?capacity-available:null,fee:null,minutes:null,lat:null,lng:null,updated:timestamp,source:'미래한강본부 통합주차포털',region};
+   const [lat,lng]=COORDS[region];
+   return {id:'portal-'+region,name:region+' 한강공원',address:region+' 한강공원 지구 합계',capacity,reported:available,occupied:available!==null&&available<=capacity?capacity-available:null,fee:null,minutes:null,lat,lng,updated:timestamp,source:'미래한강본부 통합주차포털',region};
  }).filter(Boolean);
 }
 async function seoul(key){
@@ -130,14 +133,14 @@ function parseNanji(html){
  const row=rows.find(r=>r.length>=5&&/^난지1[,·]2[,·]3[,·]4주차장$/.test(r[0].replace(/\s/g,'')));
  if(!row)return null;
  const capacity=integer(row[4]), free=integer(row[3]);if(capacity===null||capacity<=0)return null;
- return {id:'portal-난지',name:'난지 1·2·3·4 주차장',address:row[1],capacity,occupied:free!==null&&free<=capacity?capacity-free:null,fee:null,minutes:null,lat:null,lng:null,updated:timestamp,source:'미래한강본부 통합주차포털 난지 상세',region:'난지'};
+ return {id:'portal-난지',name:'난지 한강공원',address:row[1],capacity,reported:free,occupied:free!==null&&free<=capacity?capacity-free:null,fee:null,minutes:null,lat:COORDS['난지'][0],lng:COORDS['난지'][1],updated:timestamp,source:'미래한강본부 통합주차포털 난지 상세',region:'난지'};
 }
 async function portal(){
  const settled=await Promise.allSettled([portalHtml(),portalHtml('https://www.ihangangpark.kr/parking/region/region9')]);
  const all=settled[0],detail=settled[1];
  const lots=all.status==='fulfilled'?parsePortal(all.value):[];
  const main=detail.status==='fulfilled'?parseNanji(detail.value):null;
- if(main&&(main.occupied!==null||!lots.find(l=>l.region==='난지'))){
+ if(main&&(main.reported!==null||!lots.find(l=>l.region==='난지'))){
    const i=lots.findIndex(l=>l.region==='난지');
    if(i<0)lots.push(main);else lots[i]=main;
  }
@@ -151,7 +154,7 @@ module.exports=async(req,res)=>{
  const lots=[...hangang.lots,...urban.lots,...official.lots];
  const sources={seoul:official.status,seoulRecords:official.records??0,seoulHangang:official.lots.length,hangang:hangang.status,citydata:urban.status,citydataParking:urban.lots.length,nanjiDetail:hangang.nanjiDetail??null};
  if(!lots.length)return res.status(503).json({error:'No current parking rows',sources});
- res.setHeader('Cache-Control','public, s-maxage=600, stale-while-revalidate=60');
+ res.setHeader('Cache-Control','public, s-maxage=240, stale-while-revalidate=60');
  return res.status(200).json({source:hangang.lots.length?'미래한강본부 통합주차포털':urban.lots.length?'서울시 실시간 도시데이터':'서울특별시 공공데이터',lots,sources,fetchedAt:new Date().toISOString()});
 };
 module.exports.normalize=normalize;module.exports.parsePortal=parsePortal;module.exports.parseCity=parseCity;module.exports.parseNanji=parseNanji;
