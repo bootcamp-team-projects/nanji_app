@@ -94,8 +94,36 @@ class Lot {
 
 /// 연결 없이 화면을 둘러볼 때만 쓰는 예시. 화면에 항상 "예시"라고 표시합니다.
 const sampleLots = [
-  Lot(id: 'portal-난지', region: '난지', name: '난지 한강공원', capacity: 620, reported: 372, lat: 37.568439, lng: 126.872548),
-  Lot(id: 'portal-망원', region: '망원', name: '망원 한강공원', capacity: 332, reported: 71, lat: 37.544463, lng: 126.911188),
-  Lot(id: 'portal-여의도', region: '여의도', name: '여의도 한강공원', capacity: 1776, reported: 640, lat: 37.530916, lng: 126.926394),
-  Lot(id: 'portal-뚝섬', region: '뚝섬', name: '뚝섬 한강공원', capacity: 674, reported: 458, lat: 37.529132, lng: 127.069157),
+  Lot(
+      id: 'portal-난지',
+      region: '난지',
+      name: '난지 한강공원',
+      capacity: 620,
+      reported: 372,
+      lat: 37.568439,
+      lng: 126.872548),
+  Lot(
+      id: 'portal-망원',
+      region: '망원',
+      name: '망원 한강공원',
+      capacity: 332,
+      reported: 71,
+      lat: 37.544463,
+      lng: 126.911188),
+  Lot(
+      id: 'portal-여의도',
+      region: '여의도',
+      name: '여의도 한강공원',
+      capacity: 1776,
+      reported: 640,
+      lat: 37.530916,
+      lng: 126.926394),
+  Lot(
+      id: 'portal-뚝섬',
+      region: '뚝섬',
+      name: '뚝섬 한강공원',
+      capacity: 674,
+      reported: 458,
+      lat: 37.529132,
+      lng: 127.069157),
 ];

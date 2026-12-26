@@ -22,12 +22,15 @@ class _ForecastChartState extends State<ForecastChart> {
   Widget build(BuildContext context) {
     if (widget.points.isEmpty) return const SizedBox.shrink();
     final wanted = _selected ?? widget.highlight;
-    final current = widget.points.firstWhere((p) => p.time == wanted, orElse: () => widget.points.first);
+    final current = widget.points
+        .firstWhere((p) => p.time == wanted, orElse: () => widget.points.first);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Text('${clock(current.time)} 예상', style: Theme.of(context).textTheme.bodySmall),
+        Text('${clock(current.time)} 예상',
+            style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(width: 10),
-        Text('${comma(current.free)}면 남음', style: Theme.of(context).textTheme.titleLarge),
+        Text('${comma(current.free)}면 남음',
+            style: Theme.of(context).textTheme.titleLarge),
         const Spacer(),
         LevelBadge(current.level),
       ]),
@@ -45,26 +48,38 @@ class _ForecastChartState extends State<ForecastChart> {
                 child: InkWell(
                   onTap: () => setState(() => _selected = p.time),
                   borderRadius: BorderRadius.circular(6),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                    if (p.time == widget.highlight) const Icon(Icons.star_rounded, size: 16, color: brand),
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                      height: 6 + 96 * p.rate,
-                      decoration: BoxDecoration(
-                        color: p.level.color.withValues(alpha: p.time == current.time ? 1 : .42),
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text('${p.time.hour}', style: TextStyle(fontSize: 12, color: p.time == current.time ? ink : muted, fontWeight: p.time == current.time ? FontWeight.w800 : FontWeight.w400)),
-                  ]),
+                  child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (p.time == widget.highlight)
+                          const Icon(Icons.star_rounded,
+                              size: 16, color: brand),
+                        Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                          height: 6 + 96 * p.rate,
+                          decoration: BoxDecoration(
+                            color: p.level.color.withValues(
+                                alpha: p.time == current.time ? 1 : .42),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text('${p.time.hour}',
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: p.time == current.time ? ink : muted,
+                                fontWeight: p.time == current.time
+                                    ? FontWeight.w800
+                                    : FontWeight.w400)),
+                      ]),
                 ),
               ),
             ),
         ]),
       ),
       const SizedBox(height: 8),
-      Text('막대가 높을수록 붐빕니다. 막대를 누르면 예상 빈자리를 볼 수 있어요.', style: Theme.of(context).textTheme.bodySmall),
+      Text('막대가 높을수록 붐빕니다. 막대를 누르면 예상 빈자리를 볼 수 있어요.',
+          style: Theme.of(context).textTheme.bodySmall),
     ]);
   }
 }

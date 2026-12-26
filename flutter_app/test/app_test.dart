@@ -20,7 +20,12 @@ class FakeApi extends ParkingApi {
   }
 }
 
-Lot nanji(int reported) => Lot(id: 'portal-난지', region: '난지', name: '난지 한강공원', capacity: 620, reported: reported);
+Lot nanji(int reported) => Lot(
+    id: 'portal-난지',
+    region: '난지',
+    name: '난지 한강공원',
+    capacity: 620,
+    reported: reported);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -30,9 +35,12 @@ void main() {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final state = AppState(api: FakeApi([sampleLots]), clock: () => DateTime(2026, 12, 26, 11, 9));
+      final state = AppState(
+          api: FakeApi([sampleLots]),
+          clock: () => DateTime(2026, 12, 26, 11, 9));
       await tester.pumpWidget(ParkingApp(state: state));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)));
       await tester.pump();
       await tester.pump();
       expect(find.textContaining('출발하세요'), findsOneWidget);
@@ -47,7 +55,8 @@ void main() {
 
   testWidgets('연결 실패를 숨기지 않고, 예시는 직접 선택해야 보인다', (tester) async {
     await tester.pumpWidget(ParkingApp(state: AppState(api: FakeApi([null]))));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pump();
     expect(find.text('주차 정보를 불러오지 못했어요'), findsOneWidget);
     await tester.tap(find.text('예시로 둘러보기'));
@@ -57,8 +66,15 @@ void main() {
   });
 
   testWidgets('꽉 찼다가 자리가 나면 알림을 남기고, 실패해도 이전 자료를 유지한다', (tester) async {
-    SharedPreferences.setMockInitialValues({'nanji.watched.v1': ['portal-난지']});
-    final state = AppState(api: FakeApi([[nanji(3)], [nanji(80)], null]));
+    SharedPreferences.setMockInitialValues({
+      'nanji.watched.v1': ['portal-난지']
+    });
+    final state = AppState(
+        api: FakeApi([
+      [nanji(3)],
+      [nanji(80)],
+      null
+    ]));
     await tester.runAsync(state.start);
     expect(state.alerts, isEmpty);
     await state.refresh();

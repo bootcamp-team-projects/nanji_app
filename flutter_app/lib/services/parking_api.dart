@@ -19,11 +19,13 @@ class ParkingApi {
   Future<List<Lot>> fetch() async {
     final uri = _uri;
     if (uri == null) throw StateError('PARKING_API_URL is not set');
-    final response = await _client.get(uri).timeout(const Duration(seconds: 25));
+    final response =
+        await _client.get(uri).timeout(const Duration(seconds: 25));
     if (response.statusCode != 200) {
       throw http.ClientException('HTTP ${response.statusCode}', uri);
     }
-    final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+    final body =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final lots = [
       for (final row in body['lots'] as List)
         Lot.fromJson(Map<String, dynamic>.from(row as Map)),

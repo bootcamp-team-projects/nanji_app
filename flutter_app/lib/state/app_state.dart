@@ -136,12 +136,15 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> toggleFavorite(String id) {
-    favorites = favorites.contains(id) ? ({...favorites}..remove(id)) : {...favorites, id};
+    favorites = favorites.contains(id)
+        ? ({...favorites}..remove(id))
+        : {...favorites, id};
     return _save((p) => p.setStringList('nanji.saved.v1', favorites.toList()));
   }
 
   Future<void> toggleWatch(String id) {
-    watched = watched.contains(id) ? ({...watched}..remove(id)) : {...watched, id};
+    watched =
+        watched.contains(id) ? ({...watched}..remove(id)) : {...watched, id};
     return _save((p) => p.setStringList('nanji.watched.v1', watched.toList()));
   }
 

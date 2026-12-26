@@ -3,7 +3,8 @@ import 'package:nanji_flutter/models/congestion.dart';
 import 'package:nanji_flutter/models/lot.dart';
 import 'package:nanji_flutter/screens/find_screen.dart';
 
-Lot lot(int? capacity, int? reported) => Lot(id: 'x', name: 'x', capacity: capacity, reported: reported);
+Lot lot(int? capacity, int? reported) =>
+    Lot(id: 'x', name: 'x', capacity: capacity, reported: reported);
 
 void main() {
   test('정상 집계는 그대로 표시한다', () {
@@ -42,20 +43,45 @@ void main() {
   });
 
   test('기존 API 형식(occupied)과 시각 표기를 읽는다', () {
-    final l = Lot.fromJson({'id': 1, 'name': 'a', 'capacity': 10, 'occupied': 8, 'updated': '11:09:07 AM KST'});
+    final l = Lot.fromJson({
+      'id': 1,
+      'name': 'a',
+      'capacity': 10,
+      'occupied': 8,
+      'updated': '11:09:07 AM KST'
+    });
     expect(l.free, 2);
     expect(l.updatedLabel, '오전 11:09 기준');
   });
 
   test('검색, 필터, 정렬. 확인 필요한 곳은 뒤로 보낸다', () {
     const lots = [
-      Lot(id: 'a', name: '여의도', capacity: 1776, reported: 2247, lat: 37.53, lng: 126.92),
-      Lot(id: 'b', name: '난지', capacity: 100, reported: 90, lat: 37.568, lng: 126.872),
-      Lot(id: 'c', name: '뚝섬', capacity: 100, reported: 5, lat: 37.529, lng: 127.069),
+      Lot(
+          id: 'a',
+          name: '여의도',
+          capacity: 1776,
+          reported: 2247,
+          lat: 37.53,
+          lng: 126.92),
+      Lot(
+          id: 'b',
+          name: '난지',
+          capacity: 100,
+          reported: 90,
+          lat: 37.568,
+          lng: 126.872),
+      Lot(
+          id: 'c',
+          name: '뚝섬',
+          capacity: 100,
+          reported: 5,
+          lat: 37.529,
+          lng: 127.069),
     ];
     expect(searchLots(lots).map((l) => l.id), ['b', 'c', 'a']);
     expect(searchLots(lots, onlyFree: true).map((l) => l.id), ['b']);
     expect(searchLots(lots, query: '뚝').single.id, 'c');
-    expect(searchLots(lots, sort: LotSort.near, from: lots[1]).map((l) => l.id), ['b', 'a', 'c']);
+    expect(searchLots(lots, sort: LotSort.near, from: lots[1]).map((l) => l.id),
+        ['b', 'a', 'c']);
   });
 }

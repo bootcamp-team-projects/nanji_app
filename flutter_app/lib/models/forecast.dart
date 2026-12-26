@@ -39,7 +39,8 @@ class NanjiModel {
   double _wind(DateTime t) {
     final median = (_json['windMedian'] as num).toDouble();
     final byHour = _lookup('windHour', '${t.hour}', median);
-    final byDate = _lookup('windMonthDayHour', '${t.month}-${t.day}-${t.hour}', byHour);
+    final byDate =
+        _lookup('windMonthDayHour', '${t.month}-${t.day}-${t.hour}', byHour);
     return _lookup('windExact', t.toIso8601String().split('.').first, byDate);
   }
 
