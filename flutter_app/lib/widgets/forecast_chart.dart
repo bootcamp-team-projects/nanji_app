@@ -47,7 +47,7 @@ class _ForecastChartState extends State<ForecastChart> {
           ]),
       const SizedBox(height: 14),
       SizedBox(
-        height: 150,
+        height: 118,
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           for (final p in widget.points)
             Expanded(
@@ -67,7 +67,7 @@ class _ForecastChartState extends State<ForecastChart> {
                               size: 16, color: brand),
                         Container(
                           margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                          height: 6 + 96 * p.rate,
+                          height: 6 + 64 * p.rate,
                           decoration: BoxDecoration(
                             color: p.level.color.withValues(
                                 alpha: p.time == current.time ? 1 : .42),

@@ -156,10 +156,15 @@ class _LotMap extends StatelessWidget {
       child: SizedBox(
         height: height,
         child: FlutterMap(
-          options: const MapOptions(
-            initialCenter: LatLng(37.541, 126.97),
-            initialZoom: 10.6,
-            interactionOptions: InteractionOptions(
+          options: MapOptions(
+            initialCameraFit: CameraFit.coordinates(
+              coordinates: const [
+                LatLng(37.5857, 126.8183),
+                LatLng(37.5101, 127.1200),
+              ],
+              padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
+            ),
+            interactionOptions: const InteractionOptions(
                 flags: InteractiveFlag.all &
                     ~InteractiveFlag.rotate &
                     ~InteractiveFlag.scrollWheelZoom),
@@ -172,23 +177,23 @@ class _LotMap extends StatelessWidget {
               for (final lot in lots.where((l) => l.point != null))
                 Marker(
                   point: lot.point!,
-                  width: 92,
-                  height: 34,
+                  width: lot.shortName.length > 2 ? 54 : 42,
+                  height: 27,
                   child: Semantics(
                     button: true,
-                    label: '${lot.name} ${lot.level.label}',
+                    label: '${lot.name} ${lot.level.label}, 빈자리 ${lot.free ?? '확인 필요'}',
                     child: GestureDetector(
                       onTap: () => showLotDetail(context, lot, state),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                             color: lot.level.color,
-                            borderRadius: BorderRadius.circular(9),
+                            borderRadius: BorderRadius.circular(7),
                             border: Border.all(color: Colors.white, width: 2)),
                         child: Center(
-                            child: Text('${lot.shortName} ${lot.free ?? '?'}',
+                            child: Text(lot.shortName,
                                 style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 13,
+                                    fontSize: 12.5,
                                     fontWeight: FontWeight.w600))),
                       ),
                     ),
