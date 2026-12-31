@@ -1,0 +1,517 @@
+{
+ "checked": "2026-12-26",
+ "source": "서울특별시 미래한강본부",
+ "parks": [
+  {
+   "region": "난지",
+   "side": "north",
+   "address": "마포구 한강난지로 162",
+   "tel": "02-3780-0611",
+   "url": "https://hangang.seoul.go.kr/www/contents/672.do?mid=478",
+   "amenities": {
+    "parking": 3,
+    "toilet": 14,
+    "store": 2,
+    "playground": 1
+   },
+   "places": [
+    {
+     "name": "난지캠핑장",
+     "kind": "여가",
+     "note": "일반·프리·글램핑, 바비큐존. 예약제, 매월 둘째 화요일 휴장"
+    },
+    {
+     "name": "난지 자전거공원",
+     "kind": "운동",
+     "note": "BMX·MTB 체험장, 유아 자전거교육장"
+    },
+    {
+     "name": "난지생태습지원",
+     "kind": "자연",
+     "note": "가양대교 북단 부근 인공습지, 생태 프로그램은 온라인 예약"
+    },
+    {
+     "name": "서울수상레포츠센터",
+     "kind": "수상",
+     "note": "공용계류장, 요트·수상레저. 월요일 휴무"
+    },
+    {
+     "name": "노을공원·하늘공원",
+     "kind": "주변 명소",
+     "note": "중앙연결브릿지로 이어짐"
+    },
+    {
+     "name": "거울분수",
+     "kind": "경관",
+     "note": "월드컵대교 북단 상류",
+     "months": [
+      5,
+      10
+     ]
+    }
+   ]
+  },
+  {
+   "region": "망원",
+   "side": "north",
+   "address": "마포구 마포나루길 467",
+   "tel": "02-3780-0601",
+   "url": "https://hangang.seoul.go.kr/www/contents/666.do?mid=468",
+   "amenities": {
+    "parking": 4,
+    "toilet": 11,
+    "store": 2,
+    "playground": 2
+   },
+   "places": [
+    {
+     "name": "서울함공원",
+     "kind": "문화",
+     "note": "퇴역 함정 3척을 전시하는 함상 공원"
+    },
+    {
+     "name": "망원정",
+     "kind": "주변 명소",
+     "note": "공원 인근 문화유산"
+    },
+    {
+     "name": "망원초록길",
+     "kind": "산책",
+     "note": "망원한강공원으로 이어지는 보행길"
+    },
+    {
+     "name": "그늘막 허용구역",
+     "kind": "편의",
+     "note": "2개 구역, 무료",
+     "months": [
+      3,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "region": "이촌",
+   "side": "north",
+   "address": "용산구 이촌로72길 62",
+   "tel": "02-3780-0551",
+   "url": "https://hangang.seoul.go.kr/www/contents/660.do?mid=458",
+   "amenities": {
+    "parking": 4,
+    "toilet": 15,
+    "store": 2,
+    "playground": 5
+   },
+   "places": [
+    {
+     "name": "노들섬",
+     "kind": "주변 명소",
+     "note": "공연·전시 시설과 휴게 공간"
+    },
+    {
+     "name": "이촌 자연학습장",
+     "kind": "자연",
+     "note": "계절 식물 관찰 공간"
+    },
+    {
+     "name": "인라인스케이트장",
+     "kind": "운동",
+     "note": "인라인롤러스케이트장"
+    },
+    {
+     "name": "그늘막 허용구역",
+     "kind": "편의",
+     "note": "지정 구역에서만 설치",
+     "months": [
+      3,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "region": "뚝섬",
+   "side": "north",
+   "address": "광진구 강변북로 2273",
+   "tel": "02-3780-0521",
+   "url": "https://hangang.seoul.go.kr/www/contents/654.do?mid=449",
+   "amenities": {
+    "parking": 4,
+    "toilet": 18,
+    "store": 3,
+    "playground": 2
+   },
+   "places": [
+    {
+     "name": "뚝섬자벌레",
+     "kind": "문화",
+     "note": "한강플플과 서울형 키즈카페"
+    },
+    {
+     "name": "자연학습장(장미정원)",
+     "kind": "자연",
+     "note": "뚝섬수영장 상류"
+    },
+    {
+     "name": "인공암벽장",
+     "kind": "운동",
+     "note": "야외 암벽 시설"
+    },
+    {
+     "name": "수변무대 음악분수",
+     "kind": "경관",
+     "note": "운영 일정은 공원에 확인"
+    }
+   ]
+  },
+  {
+   "region": "광나루",
+   "side": "south",
+   "address": "강동구 선사로 83-106",
+   "tel": "02-3780-0501",
+   "url": "https://hangang.seoul.go.kr/www/contents/645.do?mid=429",
+   "amenities": {
+    "parking": 4,
+    "toilet": null,
+    "store": 2,
+    "playground": 2
+   },
+   "places": [
+    {
+     "name": "광나루 자전거공원",
+     "kind": "운동",
+     "note": "BMX 경기장"
+    },
+    {
+     "name": "한강드론장",
+     "kind": "여가",
+     "note": "드론 비행 공간"
+    },
+    {
+     "name": "암사생태경관보전지역",
+     "kind": "자연",
+     "note": "한강 상류 생태 보전 지역"
+    },
+    {
+     "name": "광진교 8번가",
+     "kind": "문화",
+     "note": "다리 아래 전망 쉼터. 겨울철 미운영"
+    }
+   ]
+  },
+  {
+   "region": "강서",
+   "side": "south",
+   "address": "강서구 양천로27길 279-23",
+   "tel": "02-3780-0621",
+   "url": "https://hangang.seoul.go.kr/www/contents/675.do?mid=482",
+   "amenities": {
+    "parking": 1,
+    "toilet": 4,
+    "store": 1,
+    "playground": 1
+   },
+   "places": [
+    {
+     "name": "강서습지생태공원",
+     "kind": "자연",
+     "note": "철새 도래지, 조류전망대"
+    },
+    {
+     "name": "한강조망대",
+     "kind": "경관",
+     "note": "강변 전망과 작은 야외 공연장"
+    },
+    {
+     "name": "가족피크닉장",
+     "kind": "여가",
+     "note": "피크닉 공간"
+    }
+   ]
+  },
+  {
+   "region": "양화",
+   "side": "south",
+   "address": "영등포구 노들로 221",
+   "tel": "02-3780-0581",
+   "url": "https://hangang.seoul.go.kr/www/contents/678.do?mid=486",
+   "amenities": {
+    "parking": 5,
+    "toilet": 6,
+    "store": 3,
+    "playground": 1
+   },
+   "places": [
+    {
+     "name": "선유교 물억새길",
+     "kind": "산책",
+     "note": "선유교 아래 수변 산책로"
+    },
+    {
+     "name": "양화 자전거도로",
+     "kind": "운동",
+     "note": "강변 자전거도로, 5월부터 장미"
+    },
+    {
+     "name": "그늘막 허용구역",
+     "kind": "편의",
+     "note": "지정 구역에서만 설치",
+     "months": [
+      3,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "region": "여의도",
+   "side": "south",
+   "address": "영등포구 여의동로 330",
+   "tel": "02-3780-0561",
+   "url": "https://hangang.seoul.go.kr/www/contents/669.do?mid=473",
+   "amenities": {
+    "parking": 5,
+    "toilet": 24,
+    "store": 4,
+    "playground": 1
+   },
+   "places": [
+    {
+     "name": "물빛광장 분수",
+     "kind": "경관",
+     "note": "7~8월 성수기",
+     "months": [
+      4,
+      10
+     ]
+    },
+    {
+     "name": "여의도 물빛무대",
+     "kind": "문화",
+     "note": "금·토요일 정기 공연",
+     "months": [
+      4,
+      10
+     ]
+    },
+    {
+     "name": "샛강생태공원",
+     "kind": "자연",
+     "note": "도심 속 생태 하천"
+    },
+    {
+     "name": "유람선 선착장",
+     "kind": "수상",
+     "note": "한강 유람선 승선"
+    }
+   ]
+  },
+  {
+   "region": "반포",
+   "side": "south",
+   "address": "서초구 신반포로11길 40",
+   "tel": "02-3780-0541",
+   "url": "https://hangang.seoul.go.kr/www/contents/663.do?mid=463",
+   "amenities": {
+    "parking": 3,
+    "toilet": 7,
+    "store": 2,
+    "playground": null
+   },
+   "places": [
+    {
+     "name": "달빛무지개분수",
+     "kind": "경관",
+     "note": "하루 4~5회 가동",
+     "months": [
+      4,
+      10
+     ]
+    },
+    {
+     "name": "세빛섬",
+     "kind": "문화",
+     "note": "물 위에 지은 복합문화공간"
+    },
+    {
+     "name": "서래섬",
+     "kind": "자연",
+     "note": "봄 유채꽃, 가을 메밀꽃"
+    },
+    {
+     "name": "구름카페·노을카페",
+     "kind": "전망",
+     "note": "동작대교 전망 카페"
+    },
+    {
+     "name": "한강해치카",
+     "kind": "이동",
+     "note": "공원 순환관람차, 20분 간격",
+     "months": [
+      5,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "region": "잠원",
+   "side": "south",
+   "address": "서초구 잠원로 221-124",
+   "tel": "02-3780-0531",
+   "url": "https://hangang.seoul.go.kr/www/contents/657.do?mid=454",
+   "amenities": {
+    "parking": 6,
+    "toilet": 9,
+    "store": 3,
+    "playground": 1
+   },
+   "places": [
+    {
+     "name": "그라스정원",
+     "kind": "자연",
+     "note": "핑크뮬리 정원"
+    },
+    {
+     "name": "자연학습장",
+     "kind": "자연",
+     "note": "누에체험학습장"
+    },
+    {
+     "name": "한강해치카",
+     "kind": "이동",
+     "note": "공원 순환관람차, 20분 간격",
+     "months": [
+      5,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "region": "잠실",
+   "side": "south",
+   "address": "송파구 한가람로 65",
+   "tel": "02-3780-0511",
+   "url": "https://hangang.seoul.go.kr/www/contents/651.do?mid=444",
+   "amenities": {
+    "parking": 4,
+    "toilet": 11,
+    "store": 4,
+    "playground": 1
+   },
+   "places": [
+    {
+     "name": "잠실어도(물고기길)",
+     "kind": "자연",
+     "note": "물고기가 오르는 길 관찰"
+    },
+    {
+     "name": "한강백사장",
+     "kind": "여가",
+     "note": "해변 분위기의 모래 쉼터"
+    },
+    {
+     "name": "잠실자연학습장",
+     "kind": "자연",
+     "note": "계절 식물 관찰 공간"
+    },
+    {
+     "name": "이랜드크루즈",
+     "kind": "수상",
+     "note": "운항 시간은 업체 누리집 확인"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "title": "한강바람축제",
+   "regions": [
+    "여의도"
+   ],
+   "place": "여의도한강공원 한강버스 선착장 옆",
+   "start": "2026-12-26",
+   "end": "2026-12-27",
+   "time": "13:00~18:00",
+   "fee": "",
+   "url": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=401"
+  },
+  {
+   "title": "봄ON한강",
+   "regions": [
+    "여의도"
+   ],
+   "place": "여의도한강공원 이벤트광장",
+   "start": "2026-12-19",
+   "end": "2026-12-27",
+   "time": "13:00~20:00",
+   "fee": "",
+   "url": "https://hangang.seoul.go.kr/www/eventMng/list.do?mid=538"
+  },
+  {
+   "title": "2026 겨울 한강페스티벌",
+   "regions": [
+    "여의도",
+    "반포",
+    "뚝섬",
+    "망원"
+   ],
+   "place": "한강공원 4곳과 한강 수상",
+   "start": "2026-12-19",
+   "end": "2026-12-27",
+   "time": "프로그램별 상이",
+   "fee": "프로그램별 상이",
+   "url": "https://hangang.seoul.go.kr/www/eventMng/detail.do?srchType=list&mid=538&evntSn=491"
+  },
+  {
+   "title": "한강플플 크리스마스 캔디케인",
+   "regions": [
+    "뚝섬"
+   ],
+   "place": "청담대교 하부, 한강플플 일대",
+   "start": "2026-12-18",
+   "end": "2026-12-27",
+   "time": "",
+   "fee": "",
+   "url": "https://hangang.seoul.go.kr/www/eventMng/list.do?mid=538"
+  },
+  {
+   "title": "한강 나이트 사우나",
+   "regions": [
+    "뚝섬"
+   ],
+   "place": "뚝섬한강공원 청담대교 아래",
+   "start": "2026-12-10",
+   "end": "2026-12-31",
+   "time": "사전 신청",
+   "fee": "",
+   "url": "https://hangang.seoul.go.kr/www/eventMng/list.do?mid=538"
+  },
+  {
+   "title": "얼음왕국으로의 초대",
+   "regions": [
+    "망원"
+   ],
+   "place": "서울함공원",
+   "start": "2026-11-14",
+   "end": "2027-01-31",
+   "time": "",
+   "fee": "",
+   "url": "https://hangang.seoul.go.kr/www/eventMng/list.do?mid=538"
+  },
+  {
+   "title": "한강공원 눈썰매장",
+   "regions": [
+    "뚝섬",
+    "여의도"
+   ],
+   "place": "뚝섬·여의도 한강공원 수영장 부지",
+   "start": "2026-12-31",
+   "end": "2027-02-14",
+   "time": "09:00~17:00 (12~13시 정비)",
+   "fee": "6,000원",
+   "url": "https://hangang.seoul.go.kr/www/contents/757.do?mid=506"
+  }
+ ]
+}
